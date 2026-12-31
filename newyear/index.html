@@ -814,6 +814,52 @@
           }
         }
 
+        // Sealed note payload (AES-256-GCM, PBKDF2-SHA256) — unlocks only for matching recipient
+        const SEALED_NOTE = {
+          s: "JN+mTEU55nhE7fgsTiNrNg==",
+          iv: "uTFp13DaLCxGKgoj",
+          ct: "j20xlRzBVCraJYn7ThAKV/uWNUNg+KeRlXz9ZnwWeWOSXpg8QOZVrlOYlmFWu3BaFMgyUlShy30rQZp8bBO68H4CEvuMZ6zrD+WUNExt1AhhGBS5PzgFMJIjpaMEAjs2neXikCDlnBXqOpXZd602Y6bWp7c2G8ftvsAAuWheZEiFIyIIrCB7pS7wv+nvk29kPzan/RBZENfdfwt0p8no34f1Cf/AKAQDfhP1kU5pZc1hU0F2jguXX1OIkuh9tMUe0P7exDQZA7nDD4CF+Ygswxd/cx76SpTOpuXBeyVe/8dGJrQ2JLfUFOsUuIB9E/QpUxLMfxIH8gKTsKT4trR8d+Ytlgmc8E4i5BhqAM7cRdTCuw==",
+        };
+
+        function fromB64(b64) {
+          const bin = atob(b64);
+          return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        }
+
+        async function unlockSealedNote(name) {
+          if (!name || !window.crypto || !window.crypto.subtle) return "";
+          try {
+            const enc = new TextEncoder();
+            const baseKey = await crypto.subtle.importKey(
+              "raw",
+              enc.encode(name.trim().toLowerCase()),
+              "PBKDF2",
+              false,
+              ["deriveKey"],
+            );
+            const aesKey = await crypto.subtle.deriveKey(
+              {
+                name: "PBKDF2",
+                salt: fromB64(SEALED_NOTE.s),
+                iterations: 120000,
+                hash: "SHA-256",
+              },
+              baseKey,
+              { name: "AES-GCM", length: 256 },
+              false,
+              ["decrypt"],
+            );
+            const plainBuf = await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: fromB64(SEALED_NOTE.iv) },
+              aesKey,
+              fromB64(SEALED_NOTE.ct),
+            );
+            return new TextDecoder().decode(plainBuf);
+          } catch {
+            return "";
+          }
+        }
+
         // Query & hash parameters (?to=Name, optional #m=<base64url>)
         const params = new URLSearchParams(window.location.search);
         const hashParams = new URLSearchParams(
@@ -823,6 +869,7 @@
         let customMessage = decodeMsg(
           hashParams.get("m") || params.get("m") || "",
         );
+        let unlockedMessage = "";
 
         // DOM references
         const recipientPill = document.getElementById("recipientPill");
@@ -1186,7 +1233,8 @@
         }
 
         function updatePersonalizationUI() {
-          const hasCustom = Boolean(customMessage);
+          const activeNote = customMessage || unlockedMessage;
+          const hasCustom = Boolean(activeNote);
           recipientPill.classList.toggle("has-note", hasCustom);
           wishPanel.classList.toggle("personal-theme", hasCustom);
           recipientIcon.className = hasCustom ? "fas fa-heart" : "fas fa-gift";
@@ -1205,7 +1253,7 @@
           }
 
           if (hasCustom) {
-            wishQuote.textContent = customMessage;
+            wishQuote.textContent = activeNote;
           } else {
             wishQuote.textContent = recipientName
               ? `Wishing you an extraordinary 2027, ${recipientName}! May the new year bring good health, bold breakthroughs, peace, and unforgettable memories.`
@@ -1215,6 +1263,13 @@
           recipientInput.value = recipientName;
           customMsgInput.value = customMessage;
           updateShareLinks();
+        }
+
+        async function refreshSealedNote() {
+          unlockedMessage = customMessage
+            ? ""
+            : await unlockSealedNote(recipientName);
+          updatePersonalizationUI();
         }
 
         function updateShareLinks() {
@@ -1265,7 +1320,7 @@
         async function applyRecipientAndCopy() {
           recipientName = recipientInput.value.trim().slice(0, 40);
           customMessage = customMsgInput.value.trim().slice(0, 500);
-          updatePersonalizationUI();
+          await refreshSealedNote();
           const newUrl = buildShareUrl();
           window.history.replaceState({}, "", newUrl);
           try {
@@ -1289,6 +1344,7 @@
 
         // Init
         updatePersonalizationUI();
+        refreshSealedNote();
       })();
     </script>
   </body>
