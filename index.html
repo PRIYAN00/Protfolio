@@ -4,7 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Priyanthan Mahindaraj — Platform Engineer L2</title>
+    <meta
+      name="description"
+      content="Portfolio of Priyanthan Mahindaraj, Platform Engineer L2 & Systems Administrator specialising in Infrastructure as Code (Terraform), Kubernetes (K3s), Proxmox VE, security ecosystems, and automated delivery pipelines." />
+    <meta name="author" content="Priyanthan Mahindaraj" />
+    <meta name="theme-color" content="#060c17" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Priyanthan Mahindaraj — Platform Engineer L2" />
+    <meta
+      property="og:description"
+      content="Platform & Systems Engineer designing resilient infrastructure, IaC platforms, containerised workloads, and enterprise telemetry pipelines." />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Priyanthan Mahindaraj — Platform Engineer L2" />
+    <meta
+      name="twitter:description"
+      content="Platform & Systems Engineer designing resilient infrastructure, IaC platforms, containerised workloads, and enterprise telemetry pipelines." />
+
+    <!-- Inline Terminal Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060c17'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%233b82f6' stroke-width='2.5' stroke-opacity='0.6'/%3E%3Cpath d='M18 22l12 10-12 10' fill='none' stroke='%2322d3ee' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='34' y1='42' x2='48' y2='42' stroke='%233b82f6' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
       rel="stylesheet" />
@@ -31,6 +60,7 @@
         --green: #4ade80;
 
         --bg: #060c17;
+        --nav-bg: rgba(6, 12, 23, 0.94);
         --surface: rgba(255, 255, 255, 0.04);
         --surface-2: rgba(255, 255, 255, 0.07);
         --border: rgba(255, 255, 255, 0.09);
@@ -51,13 +81,14 @@
 
       [data-theme="light"] {
         --bg: #eef2f9;
-        --surface: rgba(255, 255, 255, 0.55);
-        --surface-2: rgba(255, 255, 255, 0.75);
-        --border: rgba(255, 255, 255, 0.7);
-        --border-hi: rgba(59, 130, 246, 0.4);
+        --nav-bg: rgba(238, 242, 249, 0.95);
+        --surface: rgba(255, 255, 255, 0.58);
+        --surface-2: rgba(255, 255, 255, 0.78);
+        --border: rgba(15, 23, 42, 0.1);
+        --border-hi: rgba(59, 130, 246, 0.45);
         --text: #0f172a;
         --muted: #475569;
-        --caption: #94a3b8;
+        --caption: #64748b;
         --shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
         --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.08);
       }
@@ -74,6 +105,11 @@
         transition:
           background 0.4s,
           color 0.4s;
+      }
+
+      /* Prevent fixed nav from overlapping anchor targets */
+      [id] {
+        scroll-margin-top: 84px;
       }
 
       /* ==============================
@@ -167,10 +203,13 @@
         right: 0;
         z-index: 999;
         border-bottom: 1px solid var(--border);
-        transition: box-shadow var(--t);
+        transition:
+          box-shadow var(--t),
+          background var(--t);
       }
       .nav.scrolled {
-        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        background: var(--nav-bg);
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
       }
 
       .nav-inner {
@@ -211,9 +250,13 @@
           color var(--t),
           background var(--t);
       }
-      .nav-links a:hover {
+      .nav-links a:hover,
+      .nav-links a.active {
         color: var(--text);
         background: var(--surface-2);
+      }
+      .nav-links a.active {
+        color: var(--blue);
       }
 
       .nav-actions {
@@ -273,7 +316,7 @@
       }
 
       /* ==============================
-       MAIN GRID
+       MAIN GRID (Balanced 12-Col Bento)
     ============================== */
       .grid {
         max-width: 1380px;
@@ -302,22 +345,136 @@
       }
 
       /* Reveal animation */
-      .card {
+      .card.reveal-ready {
         opacity: 0;
-        transform: translateY(28px);
+        transform: translateY(24px);
       }
-      .card.visible {
+      .card.reveal-ready.visible {
         opacity: 1;
         transform: translateY(0);
         transition:
-          opacity 0.6s ease,
-          transform 0.6s ease,
+          opacity 0.55s ease,
+          transform 0.55s ease,
           border-color var(--t),
           box-shadow var(--t);
       }
 
       /* ==============================
-       CARD SPANS
+       AUTO-EXPIRING NEW YEAR BANNER
+    ============================== */
+      .ny-banner {
+        grid-column: 1 / -1;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 0.9rem 1.35rem;
+        border-radius: var(--radius);
+        background: linear-gradient(
+          115deg,
+          rgba(251, 191, 36, 0.14),
+          rgba(59, 130, 246, 0.12) 55%,
+          rgba(34, 211, 238, 0.1)
+        );
+        border: 1px solid rgba(251, 191, 36, 0.38);
+        box-shadow:
+          var(--shadow),
+          0 0 32px rgba(251, 191, 36, 0.08);
+      }
+      .ny-banner.active {
+        display: flex;
+      }
+      [data-theme="light"] .ny-banner {
+        background: linear-gradient(
+          115deg,
+          rgba(251, 191, 36, 0.2),
+          rgba(59, 130, 246, 0.12) 55%,
+          rgba(34, 211, 238, 0.14)
+        );
+        border-color: rgba(217, 119, 6, 0.35);
+      }
+      .ny-banner-left {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+      }
+      .ny-pill {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        color: #060c17;
+        background: linear-gradient(90deg, #fde68a, #fbbf24);
+        white-space: nowrap;
+      }
+      .ny-text {
+        font-size: 0.88rem;
+        color: var(--text);
+        line-height: 1.45;
+      }
+      .ny-timer {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #fbbf24;
+        font-variant-numeric: tabular-nums;
+      }
+      [data-theme="light"] .ny-timer {
+        color: #b45309;
+      }
+      .ny-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .ny-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.48rem 0.95rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        color: #060c17;
+        background: linear-gradient(100deg, #fde68a, #fbbf24);
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        transition:
+          transform var(--t),
+          box-shadow var(--t);
+      }
+      .ny-cta:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+      }
+      .ny-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        transition:
+          color var(--t),
+          border-color var(--t);
+      }
+      .ny-close:hover {
+        color: var(--text);
+        border-color: var(--border-hi);
+      }
+
+      /* ==============================
+       CARD SPANS (Zero-Gap Layout)
     ============================== */
       .c-hero {
         grid-column: span 8;
@@ -333,26 +490,27 @@
       }
       .c-skills {
         grid-column: span 4;
-        grid-row: span 4;
+        grid-row: span 3;
       }
       .c-experience {
         grid-column: span 8;
         grid-row: span 3;
       }
-      .c-proj-1 {
-        grid-column: span 4;
+      .c-project {
+        grid-column: span 6;
         grid-row: span 2;
       }
-      .c-proj-2 {
-        grid-column: span 4;
-        grid-row: span 2;
-      }
-      .c-proj-3 {
-        grid-column: span 4;
-        grid-row: span 2;
+      .c-project-featured {
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.1),
+          rgba(34, 211, 238, 0.04) 55%,
+          transparent
+        );
+        border-color: rgba(59, 130, 246, 0.28);
       }
       .c-education {
-        grid-column: span 8;
+        grid-column: span 12;
         grid-row: span 1;
       }
       .c-contact {
@@ -378,6 +536,35 @@
       .eyebrow::before {
         content: "//";
         color: var(--caption);
+      }
+
+      .eyebrow-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.65rem;
+      }
+      .eyebrow-row .eyebrow {
+        margin-bottom: 0;
+      }
+
+      .badge {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        color: var(--cyan);
+        background: rgba(34, 211, 238, 0.12);
+        border: 1px solid rgba(34, 211, 238, 0.3);
+      }
+      [data-theme="light"] .badge {
+        color: var(--blue-dim);
+        background: rgba(59, 130, 246, 0.12);
+        border-color: rgba(59, 130, 246, 0.3);
       }
 
       .card-title {
@@ -432,13 +619,16 @@
         color: var(--cyan);
         margin-bottom: 1.1rem;
       }
+      [data-theme="light"] .hero-role {
+        color: var(--blue-dim);
+      }
 
       .hero-bio {
         font-size: 0.9rem;
         color: var(--muted);
         line-height: 1.75;
         margin-bottom: 1.6rem;
-        max-width: 520px;
+        max-width: 540px;
       }
 
       .hero-btns {
@@ -485,8 +675,8 @@
 
       /* Terminal avatar */
       .hero-terminal {
-        width: 160px;
-        height: 160px;
+        width: 178px;
+        min-height: 175px;
         flex-shrink: 0;
         border-radius: 1.1rem;
         background: var(--surface-2);
@@ -522,7 +712,7 @@
       .term-body {
         flex: 1;
         padding: 10px;
-        font-size: 0.62rem;
+        font-size: 0.64rem;
         color: var(--muted);
         display: flex;
         flex-direction: column;
@@ -535,12 +725,18 @@
       .term-prompt {
         color: var(--cyan);
       }
+      [data-theme="light"] .term-prompt {
+        color: var(--blue-dim);
+      }
       .term-cmd {
         color: var(--text);
       }
       .term-out {
         color: var(--green);
         padding-left: 0;
+      }
+      [data-theme="light"] .term-out {
+        color: #15803d;
       }
       .term-cursor {
         display: inline-block;
@@ -632,11 +828,10 @@
       /* ==============================
        SKILLS CARD
     ============================== */
-      .skill-group {
-        margin-bottom: 1.1rem;
-      }
-      .skill-group:last-child {
-        margin-bottom: 0;
+      .skills-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1.05rem;
       }
       .skill-cat {
         font-family: "JetBrains Mono", monospace;
@@ -674,7 +869,7 @@
       .timeline {
         display: flex;
         flex-direction: column;
-        gap: 1.4rem;
+        gap: 1.35rem;
       }
       .tl-item {
         padding-left: 1rem;
@@ -730,42 +925,72 @@
        PROJECT CARDS
     ============================== */
       .proj-icon {
-        font-size: 1.7rem;
+        font-size: 1.65rem;
         color: var(--blue);
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.7rem;
       }
       .proj-name {
-        font-size: 1rem;
+        font-size: 1.05rem;
         font-weight: 600;
         color: var(--text);
         margin-bottom: 0.5rem;
         line-height: 1.3;
       }
       .proj-desc {
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         color: var(--muted);
         line-height: 1.7;
-        flex: 1;
         margin-bottom: 1rem;
       }
       .proj-list {
         list-style: none;
-        margin-bottom: 1rem;
+        margin-bottom: 1.1rem;
       }
       .proj-list li {
-        font-size: 0.78rem;
+        font-size: 0.79rem;
         color: var(--muted);
-        padding: 0.25rem 0;
+        padding: 0.3rem 0;
         border-bottom: 1px solid var(--border);
         display: flex;
-        gap: 0.4rem;
+        gap: 0.45rem;
+      }
+      .proj-list li:last-child {
+        border-bottom: none;
       }
       .proj-list li strong {
         color: var(--text);
         white-space: nowrap;
       }
-      .mt-a {
+      .proj-footer {
         margin-top: auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding-top: 0.4rem;
+      }
+      .proj-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--blue);
+        text-decoration: none;
+        padding: 0.3rem 0.65rem;
+        border-radius: 0.45rem;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        transition:
+          background var(--t),
+          color var(--t),
+          border-color var(--t);
+      }
+      .proj-link:hover {
+        background: var(--blue);
+        color: #fff;
+        border-color: var(--blue);
       }
 
       /* ==============================
@@ -773,15 +998,15 @@
     ============================== */
       .edu-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 0.75rem;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.85rem;
         margin-top: 0.25rem;
       }
       .edu-item {
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
-        padding: 0.9rem 1rem;
+        padding: 0.95rem 1.05rem;
         transition: border-color var(--t);
       }
       .edu-item:hover {
@@ -825,21 +1050,23 @@
       }
       .contact-links {
         display: flex;
-        gap: 0.75rem;
+        gap: 0.65rem;
         flex-wrap: wrap;
       }
       .contact-link {
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
+        font-family: inherit;
         font-size: 0.83rem;
         font-weight: 500;
         color: var(--text);
         text-decoration: none;
-        padding: 0.55rem 1.1rem;
+        padding: 0.55rem 1.05rem;
         border-radius: var(--radius-sm);
         background: var(--surface-2);
         border: 1px solid var(--border);
+        cursor: pointer;
         transition:
           background var(--t),
           color var(--t),
@@ -849,6 +1076,47 @@
         background: var(--blue);
         color: #fff;
         border-color: var(--blue);
+      }
+      .contact-link.copied {
+        background: rgba(74, 222, 128, 0.15);
+        border-color: var(--green);
+        color: var(--green);
+      }
+
+      /* ==============================
+       TOAST
+    ============================== */
+      .toast {
+        position: fixed;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        z-index: 1200;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.7rem 1.1rem;
+        border-radius: var(--radius-sm);
+        background: var(--nav-bg);
+        backdrop-filter: var(--blur);
+        -webkit-backdrop-filter: var(--blur);
+        border: 1px solid var(--border-hi);
+        color: var(--text);
+        font-size: 0.82rem;
+        font-weight: 500;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .toast i {
+        color: var(--green);
       }
 
       /* ==============================
@@ -872,29 +1140,32 @@
         left: 0;
         right: 0;
         z-index: 998;
-        background: rgba(6, 12, 23, 0.97);
+        background: var(--nav-bg);
         backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
         border-bottom: 1px solid var(--border);
-        padding: 1.5rem 2rem;
+        padding: 1.25rem 2rem;
+        box-shadow: var(--shadow);
       }
       .mobile-nav.open {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 0.35rem;
       }
       .mobile-nav a {
         color: var(--muted);
         text-decoration: none;
         font-size: 0.95rem;
         font-weight: 500;
-        padding: 0.6rem 0;
+        padding: 0.65rem 0;
         border-bottom: 1px solid var(--border);
         transition: color var(--t);
       }
       .mobile-nav a:last-child {
         border-bottom: none;
       }
-      .mobile-nav a:hover {
+      .mobile-nav a:hover,
+      .mobile-nav a.active {
         color: var(--blue);
       }
 
@@ -915,20 +1186,27 @@
           grid-column: span 4;
         }
         .c-skills {
-          grid-column: span 4;
-          grid-row: span 5;
+          grid-column: span 8;
+          grid-row: auto;
+        }
+        .skills-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1.1rem 1.5rem;
         }
         .c-experience {
           grid-column: span 8;
           grid-row: auto;
         }
-        .c-proj-1,
-        .c-proj-2,
-        .c-proj-3 {
+        .c-project {
           grid-column: span 4;
+          grid-row: auto;
         }
         .c-education {
           grid-column: span 8;
+        }
+        .edu-grid {
+          grid-template-columns: repeat(2, 1fr);
         }
         .c-contact {
           grid-column: span 8;
@@ -951,13 +1229,15 @@
         .c-about,
         .c-skills,
         .c-experience,
-        .c-proj-1,
-        .c-proj-2,
-        .c-proj-3,
+        .c-project,
         .c-education,
         .c-contact {
           grid-column: span 1;
-          grid-row: span 1;
+          grid-row: auto;
+        }
+        .skills-grid,
+        .edu-grid {
+          grid-template-columns: 1fr;
         }
         .c-hero {
           flex-direction: column-reverse;
@@ -977,12 +1257,33 @@
         .contact-links {
           justify-content: center;
         }
+        .proj-list li {
+          flex-direction: column;
+          gap: 0.15rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .orb,
+        .dot-green,
+        .term-cursor {
+          animation: none !important;
+        }
+        .card,
+        .card.reveal-ready {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
       }
     </style>
   </head>
   <body>
     <!-- BG Orbs -->
-    <div class="orbs">
+    <div class="orbs" aria-hidden="true">
       <div class="orb orb-1"></div>
       <div class="orb orb-2"></div>
       <div class="orb orb-3"></div>
@@ -991,7 +1292,7 @@
     <!-- NAV -->
     <nav class="nav glass" id="nav">
       <div class="nav-inner">
-        <a href="#" class="nav-logo">priyanthan<span>.dev</span></a>
+        <a href="#home" class="nav-logo">priyanthan<span>.dev</span></a>
 
         <ul class="nav-links">
           <li><a href="#about">About</a></li>
@@ -1006,7 +1307,11 @@
           <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
             <i class="fas fa-sun" id="themeIcon"></i>
           </button>
-          <button class="hamburger" id="hamburger" aria-label="Menu">
+          <button
+            class="hamburger"
+            id="hamburger"
+            aria-label="Menu"
+            aria-expanded="false">
             <span></span><span></span><span></span>
           </button>
         </div>
@@ -1025,8 +1330,34 @@
 
     <!-- GRID -->
     <main class="grid">
+      <!-- AUTO-EXPIRING NEW YEAR 2027 BANNER (auto-hides after Jan 7, 2027) -->
+      <aside
+        id="nyBanner"
+        class="ny-banner glass"
+        aria-label="New Year 2027 announcement">
+        <div class="ny-banner-left">
+          <span class="ny-pill" id="nyPill">✦ 2027</span>
+          <span class="ny-text" id="nyText">
+            Counting down to New Year 2027 —
+            <span class="ny-timer" id="nyMiniTimer">--:--:--</span>
+          </span>
+        </div>
+        <div class="ny-actions">
+          <a href="./newyear/" class="ny-cta">
+            <i class="fas fa-star"></i> Open 2027 Countdown
+          </a>
+          <button
+            type="button"
+            class="ny-close"
+            id="nyCloseBtn"
+            aria-label="Dismiss New Year banner">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+      </aside>
+
       <!-- HERO -->
-      <div id="home" class="card glass c-hero">
+      <section id="home" class="card glass c-hero">
         <div class="hero-text">
           <div class="eyebrow">Platform Engineer L2</div>
           <h1 class="hero-name">
@@ -1040,7 +1371,7 @@
             $ sysadmin · infra-as-code · containerization · cloud
           </p>
           <p class="hero-bio">
-            Analytical Platform & Systems Engineer designing resilient
+            Analytical Platform &amp; Systems Engineer designing resilient
             infrastructure, security ecosystems, and automated delivery
             pipelines. Managing high-availability environments as a US
             contractor while building IaC-first platforms on top-tier
@@ -1053,15 +1384,23 @@
               <i class="fas fa-envelope"></i> Get In Touch
             </a>
             <a
+              href="https://github.com/PRIYAN00"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn">
+              <i class="fab fa-github"></i> GitHub
+            </a>
+            <a
               href="https://linkedin.com/in/priyanthan00"
               target="_blank"
+              rel="noopener noreferrer"
               class="btn">
               <i class="fab fa-linkedin"></i> LinkedIn
             </a>
           </div>
         </div>
         <!-- Terminal widget -->
-        <div class="hero-terminal">
+        <div class="hero-terminal" aria-hidden="true">
           <div class="term-bar">
             <div class="term-dot"></div>
             <div class="term-dot"></div>
@@ -1087,20 +1426,27 @@
             <div class="term-line">
               <span class="term-out">all Running ✓</span>
             </div>
+            <div class="term-line" id="nyTermCmd" style="margin-top: 4px; display: none">
+              <span class="term-prompt">~$</span>
+              <span class="term-cmd">echo "2027"</span>
+            </div>
+            <div class="term-line" id="nyTermOut" style="display: none">
+              <span class="term-out" style="color: #fbbf24">Happy New Year!</span>
+            </div>
             <div class="term-line" style="margin-top: 4px">
               <span class="term-prompt">~$</span>
               <span class="term-cursor"></span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- STATUS -->
-      <div id="status" class="card glass c-status">
+      <section id="status" class="card glass c-status">
         <div class="eyebrow">Live Status</div>
         <div class="status-row">
           <div class="dot-green"></div>
-          <span>Available for consulting & deployments</span>
+          <span>Available for consulting &amp; deployments</span>
         </div>
         <div class="stat-row">
           <div class="stat">
@@ -1112,89 +1458,91 @@
             <div class="stat-l">Deployments</div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- ABOUT -->
-      <div id="about" class="card glass c-about">
+      <section id="about" class="card glass c-about">
         <div class="eyebrow">About</div>
         <p class="about-text">
-          Platform & Systems Engineer holding a BSc (Hons) in Computing Science
-          from Kingston University, UK. Operating globally as an independent
-          contractor, I specialise in IaC paradigms, security perimeters, and
-          microservice architectures — building platforms that give developers a
-          seamless, safe deployment sandbox.
+          Platform &amp; Systems Engineer holding a BSc (Hons) in Computing
+          Science from Kingston University, UK. Operating globally as an
+          independent contractor, I specialise in IaC paradigms, security
+          perimeters, and microservice architectures — building platforms that
+          give developers a seamless, safe deployment sandbox.
         </p>
-      </div>
+      </section>
 
       <!-- SKILLS -->
-      <div id="skills" class="card glass c-skills">
+      <section id="skills" class="card glass c-skills">
         <div class="eyebrow">Skills</div>
         <div class="card-title">
           <i class="fas fa-code-branch"></i> Technical Stack
         </div>
 
-        <div class="skill-group">
-          <div class="skill-cat">Cloud & Virtualisation</div>
-          <div class="tags">
-            <span class="tag">Proxmox VE</span><span class="tag">Docker</span>
-            <span class="tag">Kubernetes (K3s)</span
-            ><span class="tag">Portainer</span> <span class="tag">AWS</span
-            ><span class="tag">Azure</span>
-            <span class="tag">TrueNAS</span>
+        <div class="skills-grid">
+          <div class="skill-group">
+            <div class="skill-cat">Cloud &amp; Virtualisation</div>
+            <div class="tags">
+              <span class="tag">Proxmox VE</span><span class="tag">Docker</span>
+              <span class="tag">Kubernetes (K3s)</span
+              ><span class="tag">Portainer</span> <span class="tag">AWS</span
+              ><span class="tag">Azure</span>
+              <span class="tag">TrueNAS</span>
+            </div>
           </div>
-        </div>
 
-        <div class="skill-group">
-          <div class="skill-cat">Automation & IaC</div>
-          <div class="tags">
-            <span class="tag">Terraform</span><span class="tag">Ansible</span>
-            <span class="tag">Docker Compose</span
-            ><span class="tag">GitHub Actions</span>
-            <span class="tag">Bash Scripting</span><span class="tag">Git</span>
+          <div class="skill-group">
+            <div class="skill-cat">Automation &amp; IaC</div>
+            <div class="tags">
+              <span class="tag">Terraform</span><span class="tag">Ansible</span>
+              <span class="tag">Docker Compose</span
+              ><span class="tag">GitHub Actions</span>
+              <span class="tag">Bash Scripting</span><span class="tag">Git</span>
+            </div>
           </div>
-        </div>
 
-        <div class="skill-group">
-          <div class="skill-cat">Security & SIEM</div>
-          <div class="tags">
-            <span class="tag">Wazuh SIEM</span
-            ><span class="tag">System Hardening</span>
-            <span class="tag">pfSense</span><span class="tag">Vault</span>
+          <div class="skill-group">
+            <div class="skill-cat">Security &amp; SIEM</div>
+            <div class="tags">
+              <span class="tag">Wazuh SIEM</span
+              ><span class="tag">System Hardening</span>
+              <span class="tag">pfSense</span><span class="tag">Vault</span>
+            </div>
           </div>
-        </div>
 
-        <div class="skill-group">
-          <div class="skill-cat">Monitoring & Telemetry</div>
-          <div class="tags">
-            <span class="tag">Zabbix Enterprise</span>
-            <span class="tag">Grafana</span>
-            <span class="tag">Custom Webhooks</span>
+          <div class="skill-group">
+            <div class="skill-cat">Monitoring &amp; Telemetry</div>
+            <div class="tags">
+              <span class="tag">Zabbix Enterprise</span>
+              <span class="tag">Grafana</span>
+              <span class="tag">Custom Webhooks</span>
+            </div>
           </div>
-        </div>
 
-        <div class="skill-group">
-          <div class="skill-cat">Networking & Traffic</div>
-          <div class="tags">
-            <span class="tag">Nginx Proxy Manager</span>
-            <span class="tag">Cloudflare</span>
-            <span class="tag">Pi-hole / AdGuard</span>
-            <span class="tag">VLAN Subnetting</span>
+          <div class="skill-group">
+            <div class="skill-cat">Networking &amp; Traffic</div>
+            <div class="tags">
+              <span class="tag">Nginx Proxy Manager</span>
+              <span class="tag">Cloudflare</span>
+              <span class="tag">Pi-hole / AdGuard</span>
+              <span class="tag">VLAN Subnetting</span>
+            </div>
           </div>
-        </div>
 
-        <div class="skill-group">
-          <div class="skill-cat">Systems & Programming</div>
-          <div class="tags">
-            <span class="tag">Ubuntu / Debian</span
-            ><span class="tag">RHEL</span>
-            <span class="tag">Active Directory</span>
-            <span class="tag">PHP</span><span class="tag">Java</span>
+          <div class="skill-group">
+            <div class="skill-cat">Systems &amp; Programming</div>
+            <div class="tags">
+              <span class="tag">Ubuntu / Debian</span
+              ><span class="tag">RHEL</span>
+              <span class="tag">Active Directory</span>
+              <span class="tag">PHP</span><span class="tag">Java</span>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- EXPERIENCE -->
-      <div id="experience" class="card glass c-experience">
+      <section id="experience" class="card glass c-experience">
         <div class="eyebrow">Experience</div>
         <div class="card-title">
           <i class="fas fa-briefcase"></i> Professional History
@@ -1292,11 +1640,61 @@
             </ul>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- PROJECT 1 -->
-      <div id="projects" class="card glass c-proj-1">
-        <div class="eyebrow">Project</div>
+      <!-- NEW FEATURED PROJECT (Edit title, details, tags, or links anytime) -->
+      <article
+        id="projects"
+        class="card glass c-project c-project-featured">
+        <div class="eyebrow-row">
+          <div class="eyebrow">Project · 01</div>
+          <span class="badge">New · Featured</span>
+        </div>
+        <div class="proj-icon"><i class="fas fa-cubes"></i></div>
+        <div class="proj-name">
+          Zero-Touch K3s Cloud Delivery &amp; Edge Ingress Platform
+        </div>
+        <div class="proj-desc">
+          Production-ready lightweight Kubernetes platform provisioned with
+          Terraform and Ansible, uniting automated GitHub Actions deployments,
+          Zero-Trust Cloudflare ingress, TLS rotation, and live Grafana
+          observability.
+        </div>
+        <ul class="proj-list">
+          <li>
+            <strong>IaC Provisioning:</strong> Modular Terraform + Ansible
+            cluster bootstrap
+          </li>
+          <li>
+            <strong>Secure Ingress:</strong> Cloudflare Edge, automated SSL/TLS
+            &amp; Vault secrets
+          </li>
+          <li>
+            <strong>CI/CD &amp; Telemetry:</strong> GitHub Actions pipelines
+            with Grafana + Zabbix alerts
+          </li>
+        </ul>
+        <div class="proj-footer">
+          <div class="tags">
+            <span class="tag">Kubernetes (K3s)</span>
+            <span class="tag">Terraform</span>
+            <span class="tag">Cloudflare</span>
+            <span class="tag">GitHub Actions</span>
+            <span class="tag">Grafana</span>
+          </div>
+          <a
+            href="https://github.com/PRIYAN00"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="proj-link">
+            <i class="fab fa-github"></i> Repos
+          </a>
+        </div>
+      </article>
+
+      <!-- PROJECT 2 -->
+      <article class="card glass c-project">
+        <div class="eyebrow">Project · 02</div>
         <div class="proj-icon"><i class="fas fa-server"></i></div>
         <div class="proj-name">Automated Bare-Metal Datacenter Lab</div>
         <div class="proj-desc">
@@ -1305,14 +1703,15 @@
         </div>
         <ul class="proj-list">
           <li>
-            <strong>Proxmox VE:</strong> Automated node builds & LXC templates
+            <strong>Proxmox VE:</strong> Automated node builds &amp; LXC
+            templates
           </li>
           <li>
             <strong>Portainer Stacks:</strong> Multi-container app delivery
             (Vaultwarden)
           </li>
           <li>
-            <strong>Wazuh SIEM:</strong> Continuous audit streams & log
+            <strong>Wazuh SIEM:</strong> Continuous audit streams &amp; log
             collection
           </li>
           <li>
@@ -1320,48 +1719,59 @@
             DNS
           </li>
         </ul>
-        <div class="tags mt-a">
-          <span class="tag">Terraform</span><span class="tag">Proxmox VE</span
-          ><span class="tag">Docker Compose</span>
+        <div class="proj-footer">
+          <div class="tags">
+            <span class="tag">Terraform</span>
+            <span class="tag">Proxmox VE</span>
+            <span class="tag">Docker Compose</span>
+            <span class="tag">Wazuh SIEM</span>
+          </div>
         </div>
-      </div>
+      </article>
 
-      <!-- PROJECT 2 -->
-      <div class="card glass c-proj-2">
-        <div class="eyebrow">Project</div>
+      <!-- PROJECT 3 -->
+      <article class="card glass c-project">
+        <div class="eyebrow">Project · 03</div>
         <div class="proj-icon"><i class="fas fa-route"></i></div>
         <div class="proj-name">Intelligent Webhook Routing Architecture</div>
         <div class="proj-desc">
           Production-tier telemetry delivery pipeline parsing system-critical
           alerts from monitoring nodes, normalising data, and routing structured
-          JSON to corporate ITSM engines.
+          JSON payloads to corporate ITSM engines for zero-touch incident
+          ticketing.
         </div>
-        <div class="tags mt-a">
-          <span class="tag">Zabbix API</span><span class="tag">HPSM Core</span
-          ><span class="tag">Webhooks</span><span class="tag">JSON</span>
+        <div class="proj-footer">
+          <div class="tags">
+            <span class="tag">Zabbix API</span>
+            <span class="tag">HPSM Core</span>
+            <span class="tag">Webhooks</span>
+            <span class="tag">JSON</span>
+          </div>
         </div>
-      </div>
+      </article>
 
-      <!-- PROJECT 3 -->
-      <div class="card glass c-proj-3">
-        <div class="eyebrow">Project</div>
+      <!-- PROJECT 4 -->
+      <article class="card glass c-project">
+        <div class="eyebrow">Project · 04</div>
         <div class="proj-icon"><i class="fas fa-tools"></i></div>
         <div class="proj-name">Gadgetz CMS — Repair Ops Platform</div>
         <div class="proj-desc">
           Self-hosted, secure asset management system for logging laptop
-          modifications, physical diagnostics, tracking matrices, and repair
-          history.
+          modifications, physical diagnostics, tracking matrices, and complete
+          customer repair history.
         </div>
-        <div class="tags mt-a">
-          <span class="tag">PHP App Engine</span
-          ><span class="tag">Self-Hosting</span
-          ><span class="tag">Asset Tracking</span>
+        <div class="proj-footer">
+          <div class="tags">
+            <span class="tag">PHP App Engine</span>
+            <span class="tag">Self-Hosting</span>
+            <span class="tag">Asset Tracking</span>
+          </div>
         </div>
-      </div>
+      </article>
 
       <!-- EDUCATION -->
-      <div id="education" class="card glass c-education">
-        <div class="eyebrow">Education & Credentials</div>
+      <section id="education" class="card glass c-education">
+        <div class="eyebrow">Education &amp; Credentials</div>
         <div class="edu-grid">
           <div class="edu-item">
             <div class="edu-degree">BSc (Hons) Computing Science</div>
@@ -1372,7 +1782,7 @@
             <div class="edu-school">ESOFT Metro Campus</div>
           </div>
           <div class="edu-item">
-            <div class="edu-degree">Ethical Hacker & IT Essentials</div>
+            <div class="edu-degree">Ethical Hacker &amp; IT Essentials</div>
             <div class="edu-school">Cisco Networking Academy</div>
           </div>
           <div class="edu-item">
@@ -1380,10 +1790,10 @@
             <div class="edu-school">Cisco Certification</div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- CONTACT -->
-      <div id="contact" class="card glass c-contact">
+      <section id="contact" class="card glass c-contact">
         <div>
           <div class="eyebrow">Contact</div>
           <div class="contact-heading">Ready to build resilient platforms?</div>
@@ -1398,26 +1808,123 @@
             class="contact-link">
             <i class="fas fa-envelope"></i> priyanthan.mahindaraj@outlook.com
           </a>
+          <button
+            type="button"
+            class="contact-link"
+            id="copyEmailBtn"
+            data-email="priyanthan.mahindaraj@outlook.com"
+            aria-label="Copy email address">
+            <i class="fas fa-copy"></i> <span>Copy Email</span>
+          </button>
           <a href="tel:+94775740218" class="contact-link">
             <i class="fas fa-phone"></i> +94 77 574 0218
           </a>
           <a
+            href="https://github.com/PRIYAN00"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-link">
+            <i class="fab fa-github"></i> GitHub
+          </a>
+          <a
             href="https://linkedin.com/in/priyanthan00"
             target="_blank"
+            rel="noopener noreferrer"
             class="contact-link">
             <i class="fab fa-linkedin"></i> LinkedIn
           </a>
         </div>
-      </div>
+      </section>
     </main>
 
-    <footer>&copy; 2026 Priyanthan Mahindaraj · Built with precision</footer>
+    <footer>
+      &copy; <span id="year">2026</span> Priyanthan Mahindaraj · Built with
+      precision
+    </footer>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <i class="fas fa-check-circle"></i>
+      <span id="toastText">Copied to clipboard</span>
+    </div>
 
     <script>
+      // Dynamic footer year
+      const yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(Math.max(2026, new Date().getFullYear()));
+      }
+
+      // Auto-expiring New Year 2027 banner & terminal greeting (expires Jan 8, 2027 UTC+5:30)
+      (() => {
+        const EXPIRY_MS = Date.parse("2027-01-08T00:00:00+05:30");
+        const TARGET_MS = new Date(2027, 0, 1, 0, 0, 0).getTime();
+        const DISMISS_KEY = "ny2027_banner_dismissed";
+        const banner = document.getElementById("nyBanner");
+        const nyPill = document.getElementById("nyPill");
+        const nyText = document.getElementById("nyText");
+        const nyCloseBtn = document.getElementById("nyCloseBtn");
+        const nyTermCmd = document.getElementById("nyTermCmd");
+        const nyTermOut = document.getElementById("nyTermOut");
+
+        if (!banner || Date.now() >= EXPIRY_MS) return;
+
+        if (nyTermCmd && nyTermOut) {
+          nyTermCmd.style.display = "flex";
+          nyTermOut.style.display = "flex";
+        }
+
+        if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
+        banner.classList.add("active");
+
+        const pad2 = (n) => String(Math.max(0, n)).padStart(2, "0");
+
+        function updateBanner() {
+          const now = Date.now();
+          if (now >= EXPIRY_MS) {
+            banner.classList.remove("active");
+            return;
+          }
+          const diff = TARGET_MS - now;
+          if (diff <= 0) {
+            nyPill.textContent = "✦ Happy 2027";
+            nyText.textContent =
+              "Happy New Year 2027! Wishing you a bold and resilient year ahead.";
+          } else {
+            const totalSecs = Math.ceil(diff / 1000);
+            const h = Math.floor(totalSecs / 3600);
+            const m = Math.floor((totalSecs % 3600) / 60);
+            const s = totalSecs % 60;
+            const timerEl = document.getElementById("nyMiniTimer");
+            if (timerEl) {
+              timerEl.textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)} left`;
+            }
+          }
+        }
+
+        updateBanner();
+        const nyInterval = setInterval(() => {
+          if (!banner.classList.contains("active") || Date.now() >= EXPIRY_MS) {
+            clearInterval(nyInterval);
+            return;
+          }
+          updateBanner();
+        }, 1000);
+
+        if (nyCloseBtn) {
+          nyCloseBtn.addEventListener("click", () => {
+            banner.classList.remove("active");
+            sessionStorage.setItem(DISMISS_KEY, "1");
+            clearInterval(nyInterval);
+          });
+        }
+      })();
+
       // Theme toggle
       const btn = document.getElementById("themeBtn");
       const icon = document.getElementById("themeIcon");
       const html = document.documentElement;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
       const saved = localStorage.getItem("theme");
       const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       let theme = saved || (sysDark ? "dark" : "light");
@@ -1432,64 +1939,160 @@
       function applyTheme(t) {
         html.setAttribute("data-theme", t);
         icon.className = t === "dark" ? "fas fa-sun" : "fas fa-moon";
+        if (themeMeta) {
+          themeMeta.setAttribute(
+            "content",
+            t === "dark" ? "#060c17" : "#eef2f9",
+          );
+        }
       }
 
       // Hamburger
       const hamburger = document.getElementById("hamburger");
       const mobileNav = document.getElementById("mobileNav");
       hamburger.addEventListener("click", () => {
-        hamburger.classList.toggle("open");
-        mobileNav.classList.toggle("open");
+        const isOpen = hamburger.classList.toggle("open");
+        mobileNav.classList.toggle("open", isOpen);
+        hamburger.setAttribute("aria-expanded", String(isOpen));
       });
       mobileNav.querySelectorAll("a").forEach((a) =>
         a.addEventListener("click", () => {
           hamburger.classList.remove("open");
           mobileNav.classList.remove("open");
+          hamburger.setAttribute("aria-expanded", "false");
         }),
       );
 
       // Nav scroll shadow
       const nav = document.getElementById("nav");
-      window.addEventListener("scroll", () => {
+      const onScroll = () => {
         nav.classList.toggle("scrolled", window.scrollY > 40);
-      });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
 
       // Smooth scroll
       document.querySelectorAll('a[href^="#"]').forEach((a) => {
         a.addEventListener("click", (e) => {
-          const t = document.querySelector(a.getAttribute("href"));
-          if (t) {
-            e.preventDefault();
-            t.scrollIntoView({ behavior: "smooth" });
+          const href = a.getAttribute("href");
+          if (href && href.length > 1) {
+            const target = document.querySelector(href);
+            if (target) {
+              e.preventDefault();
+              target.scrollIntoView({ behavior: "smooth" });
+            }
           }
         });
       });
 
-      // Staggered card reveal
+      // Active section highlight in nav
+      const navLinks = document.querySelectorAll(".nav-links a, .mobile-nav a");
+      const sectionIds = [
+        "about",
+        "skills",
+        "experience",
+        "projects",
+        "education",
+        "contact",
+      ];
+      const sections = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const navObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.id;
+                navLinks.forEach((link) => {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === `#${id}`,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 },
+        );
+        sections.forEach((sec) => navObs.observe(sec));
+      }
+
+      // Staggered card reveal (non-blocking)
       const cards = document.querySelectorAll(".card");
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              en.target.classList.add("visible");
-              obs.unobserve(en.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -20px 0px" },
-      );
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
 
-      cards.forEach((card, i) => {
-        card.style.transitionDelay = `${Math.min(i, 5) * 0.07}s`;
-        obs.observe(card);
-      });
+      if ("IntersectionObserver" in window && !reduceMotion) {
+        const obs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add("visible");
+                obs.unobserve(en.target);
+              }
+            });
+          },
+          { threshold: 0.06, rootMargin: "0px 0px -20px 0px" },
+        );
 
-      // Body fade-in
-      document.body.style.opacity = "0";
-      document.body.style.transition = "opacity 0.45s ease";
-      window.addEventListener("load", () => {
-        document.body.style.opacity = "1";
-      });
+        cards.forEach((card, i) => {
+          card.classList.add("reveal-ready");
+          card.style.transitionDelay = `${Math.min(i, 5) * 0.06}s`;
+          obs.observe(card);
+        });
+      }
+
+      // Copy Email with Toast
+      const copyBtn = document.getElementById("copyEmailBtn");
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toastText");
+      let toastTimer;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const email = copyBtn.dataset.email;
+          try {
+            await copyText(email);
+            const label = copyBtn.querySelector("span");
+            const prev = label.textContent;
+            copyBtn.classList.add("copied");
+            label.textContent = "Copied!";
+            showToast("Email copied to clipboard");
+            setTimeout(() => {
+              copyBtn.classList.remove("copied");
+              label.textContent = prev;
+            }, 2200);
+          } catch {
+            showToast("Could not copy automatically — please use email link");
+          }
+        });
+      }
     </script>
   </body>
 </html>
