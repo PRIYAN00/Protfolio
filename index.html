@@ -1336,15 +1336,14 @@
         class="ny-banner glass"
         aria-label="New Year 2027 announcement">
         <div class="ny-banner-left">
-          <span class="ny-pill" id="nyPill">✦ 2027</span>
+          <span class="ny-pill" id="nyPill">✦ Happy 2027</span>
           <span class="ny-text" id="nyText">
-            Counting down to New Year 2027 —
-            <span class="ny-timer" id="nyMiniTimer">--:--:--</span>
+            Happy New Year 2027! Wishing you a bold and resilient year ahead.
           </span>
         </div>
         <div class="ny-actions">
           <a href="./newyear/" class="ny-cta">
-            <i class="fas fa-star"></i> Open 2027 Countdown
+            <i class="fas fa-star"></i> Open 2027 Wishes
           </a>
           <button
             type="button"
@@ -1858,11 +1857,8 @@
       // Auto-expiring New Year 2027 banner & terminal greeting (expires Jan 8, 2027 local time)
       (() => {
         const EXPIRY_MS = new Date(2027, 0, 8, 0, 0, 0).getTime();
-        const TARGET_MS = new Date(2027, 0, 1, 0, 0, 0).getTime();
         const DISMISS_KEY = "ny2027_banner_dismissed";
         const banner = document.getElementById("nyBanner");
-        const nyPill = document.getElementById("nyPill");
-        const nyText = document.getElementById("nyText");
         const nyCloseBtn = document.getElementById("nyCloseBtn");
         const nyTermCmd = document.getElementById("nyTermCmd");
         const nyTermOut = document.getElementById("nyTermOut");
@@ -1877,45 +1873,10 @@
         if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
         banner.classList.add("active");
 
-        const pad2 = (n) => String(Math.max(0, n)).padStart(2, "0");
-
-        function updateBanner() {
-          const now = Date.now();
-          if (now >= EXPIRY_MS) {
-            banner.classList.remove("active");
-            return;
-          }
-          const diff = TARGET_MS - now;
-          if (diff <= 0) {
-            nyPill.textContent = "✦ Happy 2027";
-            nyText.textContent =
-              "Happy New Year 2027! Wishing you a bold and resilient year ahead.";
-          } else {
-            const totalSecs = Math.ceil(diff / 1000);
-            const h = Math.floor(totalSecs / 3600);
-            const m = Math.floor((totalSecs % 3600) / 60);
-            const s = totalSecs % 60;
-            const timerEl = document.getElementById("nyMiniTimer");
-            if (timerEl) {
-              timerEl.textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)} left`;
-            }
-          }
-        }
-
-        updateBanner();
-        const nyInterval = setInterval(() => {
-          if (!banner.classList.contains("active") || Date.now() >= EXPIRY_MS) {
-            clearInterval(nyInterval);
-            return;
-          }
-          updateBanner();
-        }, 1000);
-
         if (nyCloseBtn) {
           nyCloseBtn.addEventListener("click", () => {
             banner.classList.remove("active");
             sessionStorage.setItem(DISMISS_KEY, "1");
-            clearInterval(nyInterval);
           });
         }
       })();
