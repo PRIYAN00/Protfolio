@@ -1855,9 +1855,9 @@
         yearEl.textContent = String(Math.max(2026, new Date().getFullYear()));
       }
 
-      // Auto-expiring New Year 2027 banner & terminal greeting (expires Jan 8, 2027 UTC+5:30)
+      // Auto-expiring New Year 2027 banner & terminal greeting (expires Jan 8, 2027 local time)
       (() => {
-        const EXPIRY_MS = Date.parse("2027-01-08T00:00:00+05:30");
+        const EXPIRY_MS = new Date(2027, 0, 8, 0, 0, 0).getTime();
         const TARGET_MS = new Date(2027, 0, 1, 0, 0, 0).getTime();
         const DISMISS_KEY = "ny2027_banner_dismissed";
         const banner = document.getElementById("nyBanner");

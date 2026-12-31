@@ -372,43 +372,29 @@
         line-height: 1.65;
       }
 
-      /* Timezone Toggle */
+      /* Local Timezone Badge */
       .tz-wrap {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.45rem;
         margin-bottom: 1.6rem;
       }
-      .tz-toggle {
+      .tz-badge {
         display: inline-flex;
-        padding: 0.25rem;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: var(--text);
+        padding: 0.42rem 0.95rem;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid var(--border);
-        gap: 0.2rem;
       }
-      .tz-btn {
-        font-family: inherit;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: var(--muted);
-        background: transparent;
-        border: none;
-        border-radius: 999px;
-        padding: 0.42rem 0.9rem;
-        cursor: pointer;
-        transition:
-          background var(--t),
-          color var(--t);
-      }
-      .tz-btn:hover {
-        color: var(--text);
-      }
-      .tz-btn.active {
-        background: linear-gradient(120deg, var(--blue), #2563eb);
-        color: #fff;
-        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+      .tz-badge i {
+        color: var(--cyan);
       }
       .tz-meta {
         font-family: "JetBrains Mono", monospace;
@@ -843,22 +829,14 @@
           and celebrate the arrival of a brand-new year.
         </p>
 
-        <!-- Timezone Switcher -->
+        <!-- Viewer Local Timezone Indicator -->
         <div class="tz-wrap" id="tzWrap">
-          <div class="tz-toggle" role="group" aria-label="Countdown timezone">
-            <button
-              type="button"
-              class="tz-btn active"
-              id="tzLocalBtn"
-              data-tz="local">
-              <i class="fas fa-globe"></i> Your Local Time
-            </button>
-            <button type="button" class="tz-btn" id="tzLkBtn" data-tz="lk">
-              <i class="fas fa-clock"></i> Sri Lanka (UTC+5:30)
-            </button>
+          <div class="tz-badge">
+            <i class="fas fa-globe"></i>
+            <span id="tzBadgeText">Your Local Time</span>
           </div>
           <div class="tz-meta" id="tzMeta">
-            Target: <strong>Jan 1, 2027 · 00:00:00</strong>
+            Jan 1, 2027 · 00:00:00 in <strong>Your Local Time</strong>
           </div>
         </div>
 
@@ -981,17 +959,14 @@
         "use strict";
 
         const TARGET_YEAR = 2027;
-        const SL_TARGET_MS = Date.parse("2027-01-01T00:00:00+05:30");
-        const SL_START_MS = Date.parse("2026-01-01T00:00:00+05:30");
 
         const reduceMotion = window.matchMedia(
           "(prefers-reduced-motion: reduce)",
         ).matches;
 
-        // Query parameters (?to=Name&tz=lk; optional private ?preview=1 for testing)
+        // Query parameters (?to=Name; optional private ?preview=1 for testing)
         const params = new URLSearchParams(window.location.search);
         let recipientName = (params.get("to") || "").trim().slice(0, 40);
-        let tzMode = params.get("tz") === "lk" ? "lk" : "local";
         const previewMode = params.get("preview") === "1";
         let isCelebrating = false;
         let lastSecond = null;
@@ -1003,8 +978,7 @@
         const headline = document.getElementById("headline");
         const subtitle = document.getElementById("subtitle");
         const wishQuote = document.getElementById("wishQuote");
-        const tzLocalBtn = document.getElementById("tzLocalBtn");
-        const tzLkBtn = document.getElementById("tzLkBtn");
+        const tzBadgeText = document.getElementById("tzBadgeText");
         const tzMeta = document.getElementById("tzMeta");
 
         const daysVal = document.getElementById("daysVal");
@@ -1371,7 +1345,6 @@
           const url = new URL(window.location.href);
           url.search = "";
           if (recipientName) url.searchParams.set("to", recipientName);
-          if (tzMode === "lk") url.searchParams.set("tz", "lk");
           return url.toString();
         }
 
@@ -1457,42 +1430,29 @@
         });
 
         // ==============================
-        // COUNTDOWN & TIMEZONE ENGINE
+        // COUNTDOWN ENGINE (Viewer's Local Time)
         // ==============================
         function getTimeBounds() {
-          if (tzMode === "lk") {
-            return {
-              startMs: SL_START_MS,
-              targetMs: SL_TARGET_MS,
-              label: "Sri Lanka Time (Asia/Colombo · UTC+5:30)",
-            };
-          }
           const localTz =
             Intl.DateTimeFormat().resolvedOptions().timeZone || "Local Time";
           return {
             startMs: new Date(TARGET_YEAR - 1, 0, 1, 0, 0, 0).getTime(),
             targetMs: new Date(TARGET_YEAR, 0, 1, 0, 0, 0).getTime(),
-            label: `${localTz} (Your Local Time)`,
+            tzName: localTz,
           };
         }
 
-        function setTzMode(mode) {
-          tzMode = mode === "lk" ? "lk" : "local";
-          tzLocalBtn.classList.toggle("active", tzMode === "local");
-          tzLkBtn.classList.toggle("active", tzMode === "lk");
-          const bounds = getTimeBounds();
+        function initLocalTimezoneUI() {
+          const { tzName } = getTimeBounds();
+          tzBadgeText.textContent = `Your Local Time · ${tzName}`;
           tzMeta.innerHTML = "";
           const prefix = document.createTextNode("Jan 1, 2027 · 00:00:00 in ");
           const strong = document.createElement("strong");
-          strong.textContent = bounds.label;
+          strong.textContent = tzName;
           tzMeta.appendChild(prefix);
           tzMeta.appendChild(strong);
-          updateShareLinks();
           tickCountdown();
         }
-
-        tzLocalBtn.addEventListener("click", () => setTzMode("local"));
-        tzLkBtn.addEventListener("click", () => setTzMode("lk"));
 
         function setCelebrationState(active, triggerEffects = false) {
           if (isCelebrating === active) return;
@@ -1574,7 +1534,7 @@
 
         // Init
         updatePersonalizationUI();
-        setTzMode(tzMode);
+        initLocalTimezoneUI();
         setInterval(tickCountdown, 250);
       })();
     </script>
